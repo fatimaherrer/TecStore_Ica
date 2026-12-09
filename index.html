@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TecStore Ica — Inventario y ventas</title>
+  <!-- App móvil instalable (PWA) -->
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TecStore Ica">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <!-- ===== Encabezado y navegación ===== -->
+  <header class="encabezado">
+    <div class="marca">
+      <span class="logo" aria-hidden="true">TS</span>
+      <div>
+        <h1>TecStore Ica</h1>
+        <p>Inventario, ventas y reportes</p>
+      </div>
+    </div>
+    <nav class="navegacion" aria-label="Secciones de la aplicación">
+      <button type="button" class="nav-btn activo" data-seccion="productos">Productos</button>
+      <button type="button" class="nav-btn" data-seccion="ventas">Ventas</button>
+      <button type="button" class="nav-btn" data-seccion="historial">Historial</button>
+      <button type="button" class="nav-btn" data-seccion="reportes">Reportes</button>
+    </nav>
+  </header>
+
+  <!-- Ventana emergente (modal) para mensajes de éxito / error -->
+  <div id="modalMensaje" class="modal-fondo" hidden>
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modalTitulo" aria-describedby="modalTexto">
+      <div id="modalIcono" class="modal-icono" aria-hidden="true"></div>
+      <h2 id="modalTitulo" class="modal-titulo">Mensaje</h2>
+      <p id="modalTexto" class="modal-texto">Mensaje del sistema.</p>
+      <div class="modal-botones">
+        <button type="button" id="btnModalEntendido" class="btn-modal">Entendido</button>
+        <button type="button" id="btnModalCancelar" class="btn-modal btn-modal-secundario" hidden>Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="contenido">
+    <!-- ===== SECCIÓN PRODUCTOS (RF-01 a RF-04) ===== -->
+    <section id="productos" class="seccion">
+      <div class="tarjeta">
+        <h2 id="tituloFormProducto">Registrar producto</h2>
+        <form id="formProducto" class="formulario" novalidate>
+          <div class="campo">
+            <label for="nombreProducto">Nombre del producto</label>
+            <input id="nombreProducto" type="text" maxlength="60" placeholder="Ej.: Teclado" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="precioProducto">Precio unitario (S/)</label>
+            <input id="precioProducto" type="number" step="0.01" min="0.01" placeholder="0.00" inputmode="decimal">
+          </div>
+          <div class="campo">
+            <label for="stockProducto">Stock (unidades)</label>
+            <input id="stockProducto" type="number" step="1" min="0" placeholder="0" inputmode="numeric">
+          </div>
+          <div class="acciones">
+            <button type="submit" id="btnGuardarProducto" class="btn btn-primario">Registrar producto</button>
+            <button type="button" id="btnCancelarEdicion" class="btn btn-secundario" hidden>Cancelar edición</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="tarjeta">
+        <div class="cabecera-tarjeta">
+          <h2>Inventario</h2>
+          <div class="campo campo-buscador">
+            <label for="buscadorProductos">Buscar producto</label>
+            <input id="buscadorProductos" type="search" placeholder="Nombre o ID…" autocomplete="off">
+          </div>
+        </div>
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="tablaProductos"></tbody>
+          </table>
+        </div>
+        <p id="sinProductos" class="vacio" hidden>No hay productos registrados.</p>
+      </div>
+    </section>
+
+    <!-- ===== SECCIÓN VENTAS (RF-05, RF-06) ===== -->
+    <section id="ventas" class="seccion" hidden>
+      <div class="tarjeta">
+        <h2>Nueva venta</h2>
+        <form id="formDetalle" class="formulario" novalidate>
+          <div class="campo campo-ancho">
+            <label for="selectProducto">Producto</label>
+            <select id="selectProducto"></select>
+          </div>
+          <div class="campo">
+            <label for="cantidadVenta">Cantidad</label>
+            <input id="cantidadVenta" type="number" step="1" min="1" value="1" inputmode="numeric">
+          </div>
+          <div class="acciones">
+            <button type="submit" class="btn btn-primario">Agregar al detalle</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Detalle de la venta</h2>
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr><th>Producto</th><th>Precio unit.</th><th>Cantidad</th><th>Subtotal</th><th>Acción</th></tr>
+            </thead>
+            <tbody id="tablaDetalle"></tbody>
+          </table>
+        </div>
+        <p id="sinDetalle" class="vacio">Aún no hay productos en el detalle.</p>
+        <div class="total-venta">
+          <span>Total:</span>
+          <strong id="totalVenta">S/ 0.00</strong>
+        </div>
+        <div class="acciones">
+          <button type="button" id="btnConfirmarVenta" class="btn btn-exito">Confirmar venta</button>
+          <button type="button" id="btnVaciarDetalle" class="btn btn-secundario">Vaciar detalle</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SECCIÓN HISTORIAL (RF-07, RF-08) ===== -->
+    <section id="historial" class="seccion" hidden>
+      <div class="tarjeta">
+        <div class="cabecera-tarjeta">
+          <h2>Historial de ventas</h2>
+          <div class="campo campo-filtro">
+            <label for="filtroEstado">Mostrar</label>
+            <select id="filtroEstado">
+              <option value="todas">Todas</option>
+              <option value="vigente">Vigentes</option>
+              <option value="anulada">Anuladas</option>
+            </select>
+          </div>
+        </div>
+        <div class="tabla-contenedor">
+          <table class="tabla">
+            <thead>
+              <tr><th>Fecha</th><th>ID</th><th>Productos</th><th>Total</th><th>Estado</th><th>Acción</th></tr>
+            </thead>
+            <tbody id="tablaHistorial"></tbody>
+          </table>
+        </div>
+        <p id="sinHistorial" class="vacio" hidden>No hay ventas registradas.</p>
+      </div>
+    </section>
+
+    <!-- ===== SECCIÓN REPORTES (RF-09) ===== -->
+    <section id="reportes" class="seccion" hidden>
+      <div class="tarjeta">
+        <h2>Indicadores del día <span id="fechaReporte" class="subtitulo"></span></h2>
+        <div class="indicadores">
+          <article class="indicador">
+            <h3>Importe total vendido</h3>
+            <p id="repImporte" class="valor">S/ 0.00</p>
+          </article>
+          <article class="indicador">
+            <h3>Ventas vigentes</h3>
+            <p id="repCantidad" class="valor">0</p>
+          </article>
+          <article class="indicador">
+            <h3>Unidades vendidas</h3>
+            <p id="repUnidades" class="valor">0</p>
+          </article>
+          <article class="indicador indicador-ancho">
+            <h3>Producto más vendido</h3>
+            <p id="repTop" class="valor valor-texto">Sin ventas hoy</p>
+          </article>
+        </div>
+        <p class="nota">Solo se consideran las ventas vigentes del día; las anuladas se excluyen.</p>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Alertas de inventario</h2>
+        <div class="indicadores">
+          <article class="indicador indicador-alerta">
+            <h3>Productos por agotarse (stock ≤ 3)</h3>
+            <p id="repStockBajo" class="valor">0</p>
+          </article>
+        </div>
+        <ul id="listaStockBajo" class="lista-alertas"></ul>
+        <p id="sinStockBajo" class="vacio">Todos los productos tienen stock suficiente.</p>
+      </div>
+      <!-- Respaldo y mantenimiento de datos (LocalStorage ↔ archivo JSON) -->
+      <div class="tarjeta">
+        <h2>Respaldo de datos</h2>
+        <p class="nota">Descarga una copia de productos y ventas en un archivo JSON, recupérala después o vuelve a los datos de demostración.</p>
+        <div class="acciones acciones-datos">
+          <button type="button" id="btnExportar" class="btn btn-primario">Exportar respaldo (JSON)</button>
+          <button type="button" id="btnImportar" class="btn btn-secundario">Importar respaldo</button>
+          <button type="button" id="btnRestablecer" class="btn btn-peligro">Restablecer datos demo</button>
+          <input type="file" id="archivoImportar" accept=".json,application/json" hidden>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Boleta de una venta (se puede imprimir) -->
+  <div id="modalBoleta" class="modal-fondo" hidden>
+    <div class="modal modal-boleta" role="dialog" aria-modal="true" aria-labelledby="boletaTitulo">
+      <div class="boleta-cabecera">
+        <h2 id="boletaTitulo">TecStore Ica</h2>
+        <p>Comprobante de venta</p>
+      </div>
+      <dl class="boleta-datos">
+        <div><dt>N.°</dt><dd id="boletaId">—</dd></div>
+        <div><dt>Fecha</dt><dd id="boletaFecha">—</dd></div>
+        <div><dt>Estado</dt><dd id="boletaEstado">—</dd></div>
+      </dl>
+      <table class="tabla-boleta">
+        <thead>
+          <tr><th>Producto</th><th class="num">Cant.</th><th class="num">P. unit.</th><th class="num">Subtotal</th></tr>
+        </thead>
+        <tbody id="boletaDetalle"></tbody>
+      </table>
+      <p class="boleta-total">Total: <strong id="boletaTotal">S/ 0.00</strong></p>
+      <div class="modal-botones no-imprimir">
+        <button type="button" id="btnImprimirBoleta" class="btn-modal">Imprimir</button>
+        <button type="button" id="btnCerrarBoleta" class="btn-modal btn-modal-secundario">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="pie">TecStore Ica · Prototipo con HTML, CSS, JavaScript y LocalStorage</footer>
+</body>
+</html>
